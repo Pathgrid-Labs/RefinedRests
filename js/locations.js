@@ -1,4 +1,4 @@
-function createLocationForm(onMovePin, onCancel) {
+function createLocationForm(onMovePin, onCancel, onSave) {
     const form = document.createElement("form");
     form.className = "review-form location-form";
 
@@ -46,6 +46,9 @@ function createLocationForm(onMovePin, onCancel) {
         reviewFields.tagGroup.hidden = !includeReview.checked;
     });
 
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+
     const actions = document.createElement("div");
     actions.className = "review-actions";
 
@@ -62,12 +65,68 @@ function createLocationForm(onMovePin, onCancel) {
     const save = document.createElement("button");
     save.type = "submit";
     save.textContent = "Save location";
-    save.disabled = true;
 
     actions.append(movePin, cancel, save);
 
-    form.addEventListener("submit", function (event) {
+    form.addEventListener("submit", async function (event) {
         event.preventDefault();
+
+        if (save.disabled) {
+            return;
+        }
+
+        nameInput.value = nameInput.value.trim();
+        nameInput.setCustomValidity("");
+        if (!nameInput.value) {
+            nameInput.setCustomValidity("Enter a restroom name.");
+        }
+
+        if (!form.reportValidity()) {
+            return;
+        }
+
+        const details = {
+            bathroomName: nameInput.value,
+            address: addressInput.value.trim()
+        };
+
+        if (includeReview.checked) {
+            const selectedRating = form.querySelector('input[name="rating"]:checked');
+            if (!selectedRating) {
+                message.textContent = "Choose a rating from 1 to 5.";
+                return;
+            }
+
+            const tags = [];
+            const selectedTags = form.querySelectorAll('input[name="tags"]:checked');
+            for (const tag of selectedTags) {
+                tags.push(tag.value);
+            }
+
+            details.review = {
+                rating: Number(selectedRating.value),
+                tags: tags
+            };
+        }
+
+        const controls = form.querySelectorAll("input, button");
+        for (const control of controls) {
+            control.disabled = true;
+        }
+        message.textContent = "Saving your location...";
+
+        try {
+            await onSave(details);
+        } catch (error) {
+            message.textContent = "Could not save your location. Please try again.";
+            if (error && typeof error.message === "string") {
+                message.textContent = error.message;
+            }
+        } finally {
+            for (const control of controls) {
+                control.disabled = false;
+            }
+        }
     });
 
     form.append(
@@ -76,6 +135,7 @@ function createLocationForm(onMovePin, onCancel) {
         reviewLabel,
         reviewFields.ratingGroup,
         reviewFields.tagGroup,
+        message,
         actions
     );
 

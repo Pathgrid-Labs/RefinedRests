@@ -88,6 +88,29 @@ function createRatingDisplay(reviews) {
     return ratingElement;
 }
 
+function getBathroomTags(bathroom) {
+    const tags = [];
+    for (const tag of bathroom.tags || []) {
+        if (!tags.includes(tag)) {
+            tags.push(tag);
+        }
+    }
+
+    for (const review of bathroom.reviews) {
+        if (!Array.isArray(review.tags)) {
+            continue;
+        }
+
+        for (const tag of review.tags) {
+            if (!tags.includes(tag)) {
+                tags.push(tag);
+            }
+        }
+    }
+
+    return tags;
+}
+
 function createRestroomCard(bathroom) {
     const card = document.createElement("button");
     card.type = "button";
@@ -97,11 +120,11 @@ function createRestroomCard(bathroom) {
     cardName.textContent = bathroom.bathroomName;
 
     const cardAddress = document.createElement("span");
-    cardAddress.textContent = bathroom.address;
+    cardAddress.textContent = bathroom.address || "Address not provided";
 
     card.append(cardName, cardAddress);
 
-    const flairs = createFlairs(bathroom.tags);
+    const flairs = createFlairs(getBathroomTags(bathroom));
     if (flairs) {
         card.appendChild(flairs);
     }
@@ -111,7 +134,7 @@ function createRestroomCard(bathroom) {
 
 function createPopupContent(bathroom) {
     const addressElement = document.createElement("p");
-    addressElement.textContent = bathroom.address;
+    addressElement.textContent = bathroom.address || "Address not provided";
 
     const descriptionElement = document.createElement("p");
     descriptionElement.textContent = bathroom.description;
@@ -132,24 +155,7 @@ function createPopupContent(bathroom) {
     directionsElement.appendChild(directionsLink);
     popupContent.appendChild(directionsElement);
 
-    const tags = [];
-    for (const tag of bathroom.tags || []) {
-        tags.push(tag);
-    }
-
-    for (const review of bathroom.reviews) {
-        if (!Array.isArray(review.tags)) {
-            continue;
-        }
-
-        for (const tag of review.tags) {
-            if (!tags.includes(tag)) {
-                tags.push(tag);
-            }
-        }
-    }
-
-    const flairs = createFlairs(tags);
+    const flairs = createFlairs(getBathroomTags(bathroom));
     if (flairs) {
         popupContent.appendChild(flairs);
     }

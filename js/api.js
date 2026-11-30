@@ -10,6 +10,37 @@ async function loadBathrooms() {
     return await response.json();
 }
 
+async function saveBathroom(bathroom) {
+    let response;
+
+    try {
+        response = await fetch(API_BASE_URL + "/bathrooms", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bathroom)
+        });
+    } catch {
+        throw new Error("Could not save your location. Check your connection and try again.");
+    }
+
+    let result;
+    try {
+        result = await response.json();
+    } catch {
+        throw new Error("Could not save your location. Please try again.");
+    }
+
+    if (!response.ok) {
+        let message = "Could not save your location. Please try again.";
+        if (result && typeof result.error === "string") {
+            message = result.error;
+        }
+        throw new Error(message);
+    }
+
+    return result;
+}
+
 async function saveReview(bathroomId, rating, tags) {
     const response = await fetch(
         API_BASE_URL + "/bathrooms/" + bathroomId + "/reviews",

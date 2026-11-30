@@ -294,7 +294,8 @@ h1 {
     outline-offset: 2px;
 }
 
-#confirm-location-button:disabled {
+#confirm-location-button:disabled,
+#add-location-button:disabled {
     opacity: 0.55;
     cursor: default;
 }

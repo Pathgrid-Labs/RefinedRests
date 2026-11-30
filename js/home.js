@@ -21,6 +21,7 @@
     const searchableRestrooms = [];
     let selectedRestroom = null;
     let isAddingLocation = false;
+    let isSavingLocation = false;
     let temporaryMarker = null;
     let locationForm = null;
 
@@ -66,6 +67,10 @@
     }
 
     function cancelAddingLocation() {
+        if (isSavingLocation) {
+            return;
+        }
+
         isAddingLocation = false;
         locationInfo.close();
         locationInfo.setContent("");
@@ -104,6 +109,10 @@
     }
 
     function moveLocationPin() {
+        if (isSavingLocation) {
+            return;
+        }
+
         locationPlacement.hidden = false;
         locationInfo.close();
         confirmLocationButton.focus();
@@ -115,7 +124,7 @@
         }
 
         if (!locationForm) {
-            locationForm = createLocationForm(moveLocationPin, cancelAddingLocation);
+            locationForm = createLocationForm(moveLocationPin, cancelAddingLocation, saveLocation);
         }
 
         locationPlacement.hidden = true;
@@ -125,6 +134,44 @@
             anchor: temporaryMarker,
             shouldFocus: false
         });
+    }
+
+    async function saveLocation(details) {
+        if (!isAddingLocation || !temporaryMarker || isSavingLocation) {
+            throw new Error("Choose a location before saving.");
+        }
+
+        const position = temporaryMarker.position;
+        if (typeof position.lat === "function") {
+            details.latitude = position.lat();
+            details.longitude = position.lng();
+        } else {
+            details.latitude = position.lat;
+            details.longitude = position.lng;
+        }
+
+        isSavingLocation = true;
+        addLocationButton.disabled = true;
+        locationInfo.setHeaderDisabled(true);
+
+        let bathroom;
+        try {
+            bathroom = await saveBathroom(details);
+        } finally {
+            isSavingLocation = false;
+            addLocationButton.disabled = false;
+            locationInfo.setHeaderDisabled(false);
+        }
+
+        cancelAddingLocation();
+        filterRestrooms("");
+        const restroom = addRestroom(bathroom);
+        selectRestroom(restroom);
+
+        const message = document.createElement("p");
+        message.setAttribute("role", "status");
+        message.textContent = "Your location was saved.";
+        restroom.info.getContent().appendChild(message);
     }
 
     function selectRestroom(restroom) {
@@ -149,6 +196,14 @@
         showSelectedCard();
     }
 
+    function getSearchText(bathroom) {
+        let searchText = bathroom.bathroomName + " " + bathroom.address;
+        for (const tag of getBathroomTags(bathroom)) {
+            searchText += " " + tag;
+        }
+        return searchText.toLowerCase();
+    }
+
     function addRestroom(bathroom) {
         const card = createRestroomCard(bathroom);
         restroomList.appendChild(card);
@@ -162,8 +217,11 @@
             title: bathroom.bathroomName
         });
 
+        const popupTitle = document.createElement("span");
+        popupTitle.textContent = bathroom.bathroomName;
+
         const info = new google.maps.InfoWindow({
-            headerContent: bathroom.bathroomName,
+            headerContent: popupTitle,
             content: createPopupContent(bathroom)
         });
 
@@ -175,7 +233,7 @@
             reviewButton.textContent = "Leave a review";
             reviewButton.addEventListener("click", showReview);
             content.appendChild(reviewButton);
-            info.setHeaderContent(bathroom.bathroomName);
+            info.setHeaderContent(popupTitle);
             info.setContent(content);
         }
 
@@ -195,6 +253,16 @@
 
             const form = createReviewForm(bathroom.bathroomId, function (updatedBathroom) {
                 bathroom.reviews = updatedBathroom.reviews;
+                restroom.searchText = getSearchText(bathroom);
+
+                const oldFlairs = card.querySelector(".restroom-flairs");
+                if (oldFlairs) {
+                    oldFlairs.remove();
+                }
+                const flairs = createFlairs(getBathroomTags(bathroom));
+                if (flairs) {
+                    card.appendChild(flairs);
+                }
 
                 if (info.getContent() === form) {
                     showDetails();
@@ -214,17 +282,12 @@
 
         showDetails();
 
-        let searchText = bathroom.bathroomName + " " + bathroom.address;
-        for (const tag of bathroom.tags || []) {
-            searchText += " " + tag;
-        }
-
         const restroom = {
             card: card,
             marker: marker,
             info: info,
             showDetails: showDetails,
-            searchText: searchText.toLowerCase()
+            searchText: getSearchText(bathroom)
         };
 
         card.setAttribute("aria-pressed", "false");
@@ -254,6 +317,7 @@
         });
 
         searchableRestrooms.push(restroom);
+        return restroom;
     }
 
     function updateVisibleMarkers() {
@@ -326,6 +390,11 @@
 
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape" && isAddingLocation) {
+            if (isSavingLocation) {
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
             cancelAddingLocation();
         }
     }, true);
