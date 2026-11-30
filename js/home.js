@@ -10,8 +10,14 @@
     const restroomList = document.getElementById("restroom-list");
     const sidebarSearch = document.getElementById("sidebar-search");
     const mapSearch = document.getElementById("map-search");
+    const addLocationButton = document.getElementById("add-location-button");
+    const locationPlacement = document.getElementById("location-placement");
+    const placementMessage = document.getElementById("location-placement-message");
+    const cancelLocationButton = document.getElementById("cancel-location-button");
     const searchableRestrooms = [];
     let selectedRestroom = null;
+    let isAddingLocation = false;
+    let temporaryMarker = null;
 
     restroomList.replaceChildren();
 
@@ -44,8 +50,50 @@
         restroom.showDetails();
     }
 
+    function startAddingLocation() {
+        clearSelection();
+        isAddingLocation = true;
+        addLocationButton.setAttribute("aria-pressed", "true");
+        locationPlacement.hidden = false;
+        placementMessage.textContent = "Click or tap the map to place your pin.";
+        cancelLocationButton.focus();
+    }
+
+    function cancelAddingLocation() {
+        isAddingLocation = false;
+
+        if (temporaryMarker) {
+            temporaryMarker.map = null;
+            temporaryMarker = null;
+        }
+
+        locationPlacement.hidden = true;
+        placementMessage.textContent = "";
+        addLocationButton.setAttribute("aria-pressed", "false");
+        addLocationButton.focus();
+    }
+
+    function placeLocationPin(position) {
+        if (!isAddingLocation || !position) {
+            return;
+        }
+
+        if (temporaryMarker) {
+            temporaryMarker.position = position;
+        } else {
+            temporaryMarker = new google.maps.marker.AdvancedMarkerElement({
+                map: map,
+                position: position,
+                title: "New restroom location",
+                zIndex: 1000
+            });
+        }
+
+        placementMessage.textContent = "Pin placed. Click or tap another spot to move it.";
+    }
+
     function selectRestroom(restroom) {
-        if (selectedRestroom === restroom) {
+        if (isAddingLocation || selectedRestroom === restroom) {
             return;
         }
 
@@ -153,6 +201,11 @@
         });
 
         marker.addListener("click", function () {
+            if (isAddingLocation) {
+                placeLocationPin(marker.position);
+                return;
+            }
+
             selectRestroom(restroom);
         });
 
@@ -215,6 +268,35 @@
 
     map.addListener("idle", updateVisibleMarkers);
     updateVisibleMarkers();
+
+    addLocationButton.addEventListener("click", function () {
+        if (isAddingLocation) {
+            cancelAddingLocation();
+            return;
+        }
+
+        startAddingLocation();
+    });
+
+    cancelLocationButton.addEventListener("click", cancelAddingLocation);
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && isAddingLocation) {
+            cancelAddingLocation();
+        }
+    });
+
+    map.addListener("click", function (event) {
+        if (!isAddingLocation) {
+            return;
+        }
+
+        if (event.placeId) {
+            event.stop();
+        }
+
+        placeLocationPin(event.latLng);
+    });
 
     sidebarSearch.addEventListener("input", function () {
         filterRestrooms(sidebarSearch.value);

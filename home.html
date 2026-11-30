@@ -29,7 +29,7 @@
         </aside>
         <section class="map-panel" aria-label="Restroom map">
             <div class="map-search">
-                <button id="add-location-button" type="button">
+                <button id="add-location-button" type="button" aria-pressed="false">
                     Add location
                 </button>
                 <label class="sr-only" for="map-search">Search restrooms in the visible map area</label>
@@ -38,6 +38,12 @@
                     type="search"
                     placeholder="Search this map area..."
                 >
+            </div>
+
+            <div id="location-placement" class="location-placement" hidden>
+                <p id="location-placement-message" role="status"></p>
+                <button id="cancel-location-button" type="button">Cancel</button>
+                <button id="confirm-location-button" type="button" disabled>Confirm</button>
             </div>
 
             <div id="map" class="location-map"></div>
