@@ -16,6 +16,14 @@ function createFlairs(tags) {
     return flairs;
 }
 
+function getRatingImage(fill) {
+    if (fill === 0) {
+        return "images/normaltoilet.png";
+    }
+
+    return "images/toilet%20" + fill + "%25.png";
+}
+
 function createRatingDisplay(reviews) {
     const ratingElement = document.createElement("p");
     ratingElement.className = "restroom-rating";
@@ -49,15 +57,19 @@ function createRatingDisplay(reviews) {
         }
 
         const icon = document.createElement("img");
-        icon.src = "images/toilet_ratings/normal_" + fill + ".png";
+        icon.src = getRatingImage(fill);
         icon.alt = "";
+
+        if (fill === 0) {
+            icon.className = "rating-icon-empty";
+        }
 
         const iconContainer = document.createElement("span");
         iconContainer.className = "rating-icon";
 
         if (fill > 0 && fill < 100) {
             const outline = document.createElement("img");
-            outline.src = "images/toilet_ratings/normal_0.png";
+            outline.src = getRatingImage(0);
             outline.alt = "";
             outline.className = "rating-icon-outline";
             iconContainer.appendChild(outline);

@@ -1,7 +1,4 @@
-function createReviewForm(bathroomId, onSaved) {
-    const form = document.createElement("form");
-    form.className = "review-form";
-
+function createReviewFields() {
     const ratingGroup = document.createElement("fieldset");
     const ratingLegend = document.createElement("legend");
     ratingLegend.textContent = "Choose a rating";
@@ -22,8 +19,9 @@ function createReviewForm(bathroomId, onSaved) {
         input.setAttribute("aria-label", rating + " out of 5 toilets");
 
         const image = document.createElement("img");
-        image.src = "images/toilet_ratings/normal_0.png";
+        image.src = getRatingImage(0);
         image.alt = "";
+        image.className = "rating-icon-empty";
         label.title = rating + " out of 5 toilets";
         ratingImages.push(image);
 
@@ -33,7 +31,13 @@ function createReviewForm(bathroomId, onSaved) {
                 if (index < rating) {
                     fill = 100;
                 }
-                ratingImages[index].src = "images/toilet_ratings/normal_" + fill + ".png";
+                ratingImages[index].src = getRatingImage(fill);
+
+                if (fill === 0) {
+                    ratingImages[index].classList.add("rating-icon-empty");
+                } else {
+                    ratingImages[index].classList.remove("rating-icon-empty");
+                }
             }
         });
 
@@ -61,6 +65,20 @@ function createReviewForm(bathroomId, onSaved) {
     }
 
     tagGroup.append(tagLegend, tagOptions);
+
+    return {
+        ratingGroup: ratingGroup,
+        tagGroup: tagGroup
+    };
+}
+
+function createReviewForm(bathroomId, onSaved) {
+    const form = document.createElement("form");
+    form.className = "review-form";
+
+    const reviewFields = createReviewFields();
+    const ratingGroup = reviewFields.ratingGroup;
+    const tagGroup = reviewFields.tagGroup;
 
     const message = document.createElement("p");
     message.setAttribute("role", "status");
