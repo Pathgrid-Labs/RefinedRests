@@ -41,17 +41,30 @@ h1 {
 }
 
 .logo {
+    display:flex;
+    align-items: center;
+    gap: 20px;
+    text-decoration: none;
     font-family: Georgia, serif;
     font-size: 28px;
     font-weight: bold;
     color: #5C4636;
     text-decoration: none;
+    
+}
+
+.logo img {
+    width: 55px;
+    height:  55px;
+    object-fit: contain;
+    transform: scale(1.25);
+    margin: -10px 0;
 }
 
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 35px;
+    gap: 12px;
 }
 
 .nav-links a {
@@ -60,16 +73,17 @@ h1 {
     font-size: 15px;
     font-weight: 500;
     transition: color 0.3s ease;
+    
 }
 
 .nav-links a:hover {
-    color: #B49272;
+    background-color: #EFE7DC;
+    color: #5C4636;
 }
 
 .nav-links a.active {
-    color: #B49272;
-    border-bottom: 2px solid #B49272;
-    padding-bottom: 5px;
+    background-color: #EDE3D5;
+    color: #5C4636;
 }
 
 /* Home page sidebar and map layout */
