@@ -70,8 +70,10 @@ h1 {
 .nav-links a {
     text-decoration: none;
     color: #5C4636;
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 500;
+    padding: 10px 18px;
+    border-radius: 999px;
     transition: color 0.3s ease;
     
 }
