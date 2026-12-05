@@ -1,4 +1,14 @@
-﻿async function initMap() {
+function createToiletIcon() {
+    const icon = document.createElement("img");
+    icon.src = "images/redtoiletmarker.png";
+    icon.alt = "";
+    icon.className = "toilet-marker";
+    return icon;
+}
+
+
+
+async function initMap() {
     const bathrooms = await loadBathrooms();
 
     const map = new google.maps.Map(document.getElementById("map"), {
@@ -97,11 +107,12 @@
             temporaryMarker.position = position;
         } else {
             temporaryMarker = new google.maps.marker.AdvancedMarkerElement({
-                map: map,
-                position: position,
-                title: "New restroom location",
-                zIndex: 1000
-            });
+    map: map,
+    position: position,
+    title: "New restroom location",
+    zIndex: 1000,
+    content: createToiletIcon()
+});
         }
 
         placementMessage.textContent = "Pin placed. Click or tap another spot to move it.";
@@ -209,13 +220,14 @@
         restroomList.appendChild(card);
 
         const marker = new google.maps.marker.AdvancedMarkerElement({
-            map: map,
-            position: {
-                lat: bathroom.latitude,
-                lng: bathroom.longitude
-            },
-            title: bathroom.bathroomName
-        });
+    map: map,
+    position: {
+        lat: bathroom.latitude,
+        lng: bathroom.longitude
+    },
+    title: bathroom.bathroomName,
+    content: createToiletIcon()
+});
 
         const popupTitle = document.createElement("span");
         popupTitle.textContent = bathroom.bathroomName;
