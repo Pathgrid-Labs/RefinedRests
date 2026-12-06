@@ -205,4 +205,93 @@ router.post("/:bathroomId/reviews", async (req, res) => {
   }
 });
 
+
+// UPDATE a restroom
+router.patch("/:bathroomId", async (req, res) => {
+    const bathroomId = Number(req.params.bathroomId);
+    const { bathroomName, address } = req.body || {};
+
+    if (!Number.isSafeInteger(bathroomId) || bathroomId < 1) {
+        return res.status(400).json({ error: "Invalid restroom ID." });
+    }
+
+    if (
+        typeof bathroomName !== "string" ||
+        !bathroomName.trim() ||
+        bathroomName.trim().length > 100
+    ) {
+        return res.status(400).json({
+            error: "Invalid restroom name."
+        });
+    }
+
+    if (typeof address !== "string" || address.trim().length > 250) {
+        return res.status(400).json({
+            error: "Invalid address."
+        });
+    }
+
+    try {
+        const database = getDB();
+
+        const bathroom = await database
+            .collection("bathrooms")
+            .findOneAndUpdate(
+                { bathroomId: bathroomId },
+                {
+                    $set: {
+                        bathroomName: bathroomName.trim(),
+                        address: address.trim()
+                    }
+                },
+                {
+                    returnDocument: "after",
+                    projection: { _id: 0 }
+                }
+            );
+
+        if (!bathroom) {
+            return res.status(404).json({
+                error: "Restroom not found."
+            });
+        }
+
+        res.json(bathroom);
+    } catch {
+        res.status(500).json({
+            error: "Could not update restroom."
+        });
+    }
+});
+
+// DELETE a restroom
+router.delete("/:bathroomId", async (req, res) => {
+    const bathroomId = Number(req.params.bathroomId);
+
+    if (!Number.isSafeInteger(bathroomId) || bathroomId < 1) {
+        return res.status(400).json({ error: "Invalid restroom ID." });
+    }
+
+    try {
+        const database = getDB();
+
+        const result = await database
+            .collection("bathrooms")
+            .deleteOne({ bathroomId: bathroomId });
+
+        if (result.deletedCount === 0) {
+            return res.status(404).json({
+                error: "Restroom not found."
+            });
+        }
+
+        res.json({ message: "Restroom deleted successfully." });
+    } catch {
+        res.status(500).json({
+            error: "Could not delete restroom."
+        });
+    }
+});
+
+
 module.exports = router;
