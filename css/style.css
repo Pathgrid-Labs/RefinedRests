@@ -532,3 +532,51 @@ h1 {
         min-height: 450px;
     }
 }
+
+#add-location-button {
+    position: absolute;
+    bottom: 35px;
+    right: 90px;
+    z-index: 10;
+    padding: 16px 24px;
+    border-radius: 30px;
+    background: #5C4636;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.crud-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.edit-restroom-button,
+.delete-restroom-button {
+    flex: 1;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    color: white;
+}
+
+.edit-restroom-button {
+    background-color: #5C4636;
+}
+
+.edit-restroom-button:hover {
+    background-color: #745B46;
+}
+
+.delete-restroom-button {
+    background-color: #E5C100;
+}
+
+.delete-restroom-button:hover {
+    background-color: #C4A400;
+}

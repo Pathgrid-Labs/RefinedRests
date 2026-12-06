@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:3001/api";
+const API_BASE_URL = "/api";
 
 async function loadBathrooms() {
     const response = await fetch(API_BASE_URL + "/bathrooms");
@@ -56,4 +56,41 @@ async function saveReview(bathroomId, rating, tags) {
     }
 
     return await response.json();
+}
+
+
+async function updateBathroom(bathroomId, bathroomName, address) {
+    const response = await fetch(
+        API_BASE_URL + "/bathrooms/" + bathroomId,
+        {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ bathroomName, address })
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error || "Could not update restroom.");
+    }
+
+    return result;
+}
+
+async function deleteBathroom(bathroomId) {
+    const response = await fetch(
+        API_BASE_URL + "/bathrooms/" + bathroomId,
+        {
+            method: "DELETE"
+        }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.error || "Could not delete restroom.");
+    }
+
+    return result;
 }

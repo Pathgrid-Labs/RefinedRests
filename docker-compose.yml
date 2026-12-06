@@ -1,0 +1,27 @@
+services:
+  app:
+    build: .
+    ports:
+      - "80:3001"
+    environment:
+      MONGODB_URI: mongodb://mongo:27017
+      MONGODB_DB: refinedrests
+      PORT: 3001
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mongo-data:
