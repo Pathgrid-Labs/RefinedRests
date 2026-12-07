@@ -208,14 +208,25 @@
         const card = createRestroomCard(bathroom);
         restroomList.appendChild(card);
 
-        const marker = new google.maps.marker.AdvancedMarkerElement({
-            map: map,
-            position: {
-                lat: bathroom.latitude,
-                lng: bathroom.longitude
-            },
-            title: bathroom.bathroomName
-        });
+        
+const toiletIcon = document.createElement("img");
+
+toiletIcon.src = "/images/pinmarker.png";
+toiletIcon.style.width = "35px";
+toiletIcon.style.height = "auto";
+toiletIcon.style.cursor = "pointer";
+
+const marker = new google.maps.marker.AdvancedMarkerElement({
+    map: map,
+    position: {
+        lat: bathroom.latitude,
+        lng: bathroom.longitude
+    },
+    title: bathroom.bathroomName
+});
+
+marker.append(toiletIcon);
+
 
         const popupTitle = document.createElement("span");
         popupTitle.textContent = bathroom.bathroomName;

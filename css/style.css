@@ -580,3 +580,46 @@ h1 {
 .delete-restroom-button:hover {
     background-color: #C4A400;
 }
+
+.leave-review-button,
+.review-actions button {
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background-color: #5C4636;
+    color: white;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+}
+
+.leave-review-button:hover,
+.review-actions button:hover {
+    background-color: #745B46;
+}
+
+/* Back button */
+.review-popup-header button {
+    padding: 8px 14px;
+    border: none;
+    border-radius: 8px;
+    background-color: #E5C100;
+    color: #403500;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.review-popup-header button:hover {
+    background-color: #C4A400;
+}
+
+.review-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
