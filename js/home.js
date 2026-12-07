@@ -1,14 +1,4 @@
-function createToiletIcon() {
-    const icon = document.createElement("img");
-    icon.src = "images/redtoiletmarker.png";
-    icon.alt = "";
-    icon.className = "toilet-marker";
-    return icon;
-}
-
-
-
-async function initMap() {
+﻿async function initMap() {
     const bathrooms = await loadBathrooms();
 
     const map = new google.maps.Map(document.getElementById("map"), {
@@ -107,12 +97,11 @@ async function initMap() {
             temporaryMarker.position = position;
         } else {
             temporaryMarker = new google.maps.marker.AdvancedMarkerElement({
-    map: map,
-    position: position,
-    title: "New restroom location",
-    zIndex: 1000,
-    content: createToiletIcon()
-});
+                map: map,
+                position: position,
+                title: "New restroom location",
+                zIndex: 1000
+            });
         }
 
         placementMessage.textContent = "Pin placed. Click or tap another spot to move it.";
@@ -220,14 +209,13 @@ async function initMap() {
         restroomList.appendChild(card);
 
         const marker = new google.maps.marker.AdvancedMarkerElement({
-    map: map,
-    position: {
-        lat: bathroom.latitude,
-        lng: bathroom.longitude
-    },
-    title: bathroom.bathroomName,
-    content: createToiletIcon()
-});
+            map: map,
+            position: {
+                lat: bathroom.latitude,
+                lng: bathroom.longitude
+            },
+            title: bathroom.bathroomName
+        });
 
         const popupTitle = document.createElement("span");
         popupTitle.textContent = bathroom.bathroomName;
@@ -245,6 +233,72 @@ async function initMap() {
             reviewButton.textContent = "Leave a review";
             reviewButton.addEventListener("click", showReview);
             content.appendChild(reviewButton);
+
+
+const actions = document.createElement("div");
+actions.className = "crud-actions";
+
+const editButton = document.createElement("button");
+editButton.type = "button";
+editButton.className = "edit-restroom-button";
+editButton.textContent = "Edit";
+
+editButton.addEventListener("click", async function () {
+    const name = prompt(
+        "Edit restroom name:",
+        bathroom.bathroomName
+    );
+
+    if (name === null) return;
+
+    const address = prompt(
+        "Edit restroom address:",
+        bathroom.address || ""
+    );
+
+    if (address === null) return;
+
+    try {
+        await updateBathroom(
+            bathroom.bathroomId,
+            name,
+            address
+        );
+
+        alert("Restroom updated successfully.");
+        window.location.reload();
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+const deleteButton = document.createElement("button");
+deleteButton.type = "button";
+deleteButton.className = "delete-restroom-button";
+deleteButton.textContent = "Delete";
+
+deleteButton.addEventListener("click", async function () {
+    const confirmed = confirm(
+        "Are you sure you want to delete " +
+        bathroom.bathroomName + "?"
+    );
+
+    if (!confirmed) return;
+
+    try {
+        await deleteBathroom(bathroom.bathroomId);
+
+        alert("Restroom deleted successfully.");
+        window.location.reload();
+    } catch (error) {
+        alert(error.message);
+    }
+});
+
+actions.append(editButton, deleteButton);
+content.appendChild(actions);
+
+
             info.setHeaderContent(popupTitle);
             info.setContent(content);
         }
